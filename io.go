@@ -10,14 +10,28 @@ import (
 	"strconv"
 )
 
-func GetInputFile(day int) (*os.File, error) {
+func inputPath(day int) (string, error) {
 	dir, ok := os.LookupEnv(InputsEnvKey)
 	if !ok {
-		return nil, fmt.Errorf("must specify directory with inputs")
+		return "", fmt.Errorf("must specify directory with inputs")
 	}
+	return filepath.Join(dir, fmt.Sprintf("day%d.txt", day)), nil
+}
 
-	filename := filepath.Join(dir, fmt.Sprintf("day%d.txt", day))
+func GetInputFile(day int) (*os.File, error) {
+	filename, err := inputPath(day)
+	if err != nil {
+		return nil, err
+	}
 	return os.Open(filename)
+}
+
+func ReadInput(day int) ([]byte, error) {
+	filename, err := inputPath(day)
+	if err != nil {
+		return nil, err
+	}
+	return os.ReadFile(filename)
 }
 
 func NumberLines(r io.Reader) iter.Seq[int] {
