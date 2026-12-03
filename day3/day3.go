@@ -3,6 +3,7 @@ package day3
 import (
 	"bufio"
 	"io"
+	"iter"
 )
 
 const treechar = '#'
@@ -17,30 +18,44 @@ type treedata struct {
 	byRow  [][]coord
 }
 
-func CountSquares(data treedata) (total int) {
-	for row, coords := range data.byRow {
-
-		for idx, pos := range coords {
-			if idx == len(coords)-1 {
-				break // last remaining coord
-			}
-
-			for _, rpos := range coords[idx+1:] {
-				size := rpos.x - pos.x
-				// probe bottom points
-				if _, ok := data.coords[coord{x: pos.x, y: row + size}]; !ok {
+func CountSquares(data treedata, rotate bool) (total int) {
+	for _, coords := range data.byRow {
+		for _, pos := range coords {
+			for rpos := range otherCornerSeq(pos, data) {
+				if !rotate && (rpos.y != pos.y) {
+					break
+				}
+				delta := coord{
+					x: rpos.x - pos.x,
+					y: rpos.y - pos.y,
+				}
+				if _, ok := data.coords[coord{x: pos.x - delta.y, y: pos.y + delta.x}]; !ok {
 					continue
 				}
-				if _, ok := data.coords[coord{x: rpos.x, y: row + size}]; !ok {
+				if _, ok := data.coords[coord{x: rpos.x - delta.y, y: rpos.y + delta.x}]; !ok {
 					continue
 				}
 				total++
 			}
-
 		}
 	}
 
 	return total
+}
+
+func otherCornerSeq(topLeft coord, data treedata) iter.Seq[coord] {
+	return func(yield func(coord) bool) {
+		for _, row := range data.byRow[topLeft.y:] {
+			for _, topRight := range row {
+				if topLeft.x >= topRight.x {
+					continue
+				}
+				if !yield(topRight) {
+					return
+				}
+			}
+		}
+	}
 }
 
 func ParseInput(r io.Reader) treedata {
