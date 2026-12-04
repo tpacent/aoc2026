@@ -34,7 +34,7 @@ func ReadInput(day int) ([]byte, error) {
 	return os.ReadFile(filename)
 }
 
-func NumberLines(r io.Reader) iter.Seq[int] {
+func ReadSeqNumbers(r io.Reader) iter.Seq[int] {
 	s := bufio.NewScanner(r)
 	return func(yield func(int) bool) {
 		for s.Scan() {
@@ -43,6 +43,20 @@ func NumberLines(r io.Reader) iter.Seq[int] {
 				panic(err)
 			}
 			if !yield(n) {
+				break
+			}
+		}
+		if err := s.Err(); err != nil {
+			panic(err)
+		}
+	}
+}
+
+func ReadSeqBytes(r io.Reader) iter.Seq[[]byte] {
+	s := bufio.NewScanner(r)
+	return func(yield func([]byte) bool) {
+		for s.Scan() {
+			if !yield(s.Bytes()) {
 				break
 			}
 		}

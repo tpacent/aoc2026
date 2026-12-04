@@ -20,7 +20,7 @@ func testDay1(t *testing.T, cmp day1.FreqKind) {
 	file, err := aoc2026.GetInputFile(1)
 	aoc2026.ChkErr(t, err)
 	defer file.Close()
-	numbers := aoc2026.NumberLines(file)
+	numbers := aoc2026.ReadSeqNumbers(file)
 	actual := day1.MultSlice(day1.FreqN(numbers, 3, cmp))
 	t.Log(actual)
 }
